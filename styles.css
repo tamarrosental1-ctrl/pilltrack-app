@@ -1,0 +1,322 @@
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap');
+:root{font-family:Heebo,Arial,sans-serif;color:#202633;background:#f5f6f8;font-synthesis:none;font-optical-sizing:auto}
+*{box-sizing:border-box}body{margin:0;max-width:760px;margin-inline:auto;padding-bottom:36px;background:#f5f6f8}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 14px;background:#fff;border-bottom:1px solid #e9ebef}
+.eyebrow{font-size:12px;color:#778092}h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-.5px}h2{font-size:19px;margin:0 0 3px}h3{font-size:16px;margin:0 0 5px}
+.icon-button{border:0;border-radius:14px;background:#edf1ff;color:#4255b7;font-size:25px;width:42px;height:42px}
+.tabs{display:flex;gap:5px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid #e9ebef}
+.tab{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:10px;font:inherit;font-size:13px;color:#737d8f}
+.tab.active{background:#e9edff;color:#3549aa;font-weight:700}
+main{padding:0 15px}.panel{display:none;padding:19px 2px}.panel.active{display:block}
+.date-line{font-size:13px;color:#788294;margin:0 2px 20px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 2px}
+.section-heading p,.settings-card p{margin:0;color:#7b8494;font-size:12px}
+.sos-heading{margin-top:27px}
+button{font-family:inherit;cursor:pointer}.primary,.secondary,.danger-outline{border:0;border-radius:10px;padding:10px 15px;font:600 14px Heebo,sans-serif}
+.primary{background:#4357b8;color:white}.secondary{background:#edf0f6;color:#394253}.danger-outline{background:white;border:1px solid #dba7a7;color:#a43d3d}
+.small{padding:8px 11px;font-size:12px;white-space:nowrap}
+.med-list{display:grid;gap:9px}
+.med-card{background:#fff;border:1px solid #eaecf0;border-radius:15px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px #20263308}
+.med-card-home{padding:13px;gap:10px;border-inline-start:4px solid #d9deed}
+.med-card-home .med-main{flex:1}
+.last-intake{font-size:12px;color:#536078;margin-top:7px;line-height:1.45}
+.last-intake strong{color:#27334a;font-weight:700}
+.last-intake.no-intake{color:#a0a7b3}
+.med-main{min-width:0;flex:1}.med-name{font-weight:700;font-size:16px;overflow-wrap:anywhere}.med-sub{font-size:11px;color:#8790a0;margin-top:3px}
+.take-btn{background:var(--med-color,#3157b7);color:#fff;border:0;border-radius:13px;padding:15px 13px;min-width:116px;max-width:42%;min-height:58px;font:800 15px Heebo,sans-serif;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 0 #18233a22,0 5px 12px #1e293b18;display:flex;align-items:center;justify-content:center;gap:7px;position:relative;transition:transform .12s,filter .12s}
+.take-btn:active{transform:scale(.96);filter:brightness(.92)}
+.take-check{display:none;font-size:19px}
+.take-btn.just-logged{animation:loggedPulse .75s ease-out}
+.take-btn.just-logged .take-check{display:inline-block;animation:checkPop .55s ease-out}
+@keyframes loggedPulse{0%{transform:scale(1);box-shadow:0 0 0 0 #28a36a77}35%{transform:scale(1.045);box-shadow:0 0 0 9px #28a36a22}100%{transform:scale(1);box-shadow:0 3px 0 #18233a22,0 5px 12px #1e293b18}}
+@keyframes checkPop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+.med-actions{display:flex;gap:5px}.tiny-btn{border:0;background:#f1f3f6;color:#5e6879;border-radius:8px;padding:7px 9px;font-size:12px}
+.empty{text-align:center;padding:35px 15px;color:#7d8797}.empty-icon{font-size:34px;color:#5669c3}.empty h3{color:#30394b;margin:10px}
+.notice{margin:28px 1px 0;padding:12px 14px;background:#fff8e9;border:1px solid #f1e5c9;border-radius:12px;color:#776443;font-size:11px;line-height:1.7}
+.filters{margin:15px 0}.filters label,.settings-card label{display:grid;gap:6px;font-size:12px;color:#687386}
+select,input{font:14px Heebo,sans-serif;color:#263044;background:#fff;border:1px solid #dfe3ea;border-radius:9px;padding:10px;width:100%;min-width:0}
+.history-day{font-size:13px;font-weight:700;color:#667187;margin:18px 2px 8px}
+.history-row{display:flex;align-items:center;gap:10px;background:white;padding:12px;border-bottom:1px solid #f0f1f4}
+.history-row:first-of-type{border-radius:12px 12px 0 0}.history-row:last-child{border-radius:0 0 12px 12px}
+.history-name{font-weight:600;flex:1}.history-time{font-size:12px;color:#7d8797}.history-delete{border:0;background:transparent;color:#a15b5b;font-size:17px}
+.settings-card{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:15px;margin:12px 0}.settings-card p{line-height:1.7;margin-bottom:12px}
+.button-row{display:flex;gap:8px;flex-wrap:wrap}.small-text,.muted{font-size:11px;color:#7e8796;margin-top:8px}.version{text-align:center;color:#a1a8b3;font-size:11px;margin-top:25px}
+dialog{border:0;border-radius:18px;width:min(94vw,440px);padding:0;box-shadow:0 18px 60px #11182735;color:#202633;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#1b2233a6}dialog form{padding:20px;display:grid;gap:13px}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.close{border:0;background:#f0f2f6;border-radius:50%;width:32px;height:32px;font-size:22px;color:#657084}
+dialog label{display:grid;gap:6px;font-size:13px;color:#667184}
+.dialog-actions{display:flex;gap:8px;margin-top:7px}.dialog-actions button{flex:1}
+.time-row{display:flex;align-items:center;gap:8px;margin:7px 0}.time-row input{flex:1}.time-row button{border:0;background:#f5eeee;color:#a34a4a;border-radius:8px;padding:8px}
+.text-button{border:0;background:transparent;color:#4357b8;font:600 13px Heebo,sans-serif;padding:6px 0}
+.hint{font-size:11px;color:#828b99;line-height:1.6;margin:0}
+.log-medication{font-weight:700;font-size:17px;margin:0}
+.hidden{display:none!important}#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#242c3d;color:#fff;padding:11px 17px;border-radius:12px;font-size:13px;transition:.2s;z-index:10;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){main{padding-inline:24px}.topbar{padding-inline:28px}.med-card{padding:16px}.take-btn{min-width:145px;min-height:64px;font-size:16px}}
+
+/* Medication grid and individual dose controls */
+.med-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.med-card-home{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px;border-inline-start:0;border-top:4px solid #d9deed;min-width:0}
+.med-card-home .med-main{width:100%;flex:none}
+.med-card-home .med-name{font-size:16px}
+.dose-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.take-btn{max-width:none;min-width:0;width:100%;min-height:76px;padding:10px 7px;flex-direction:column;gap:3px;font-size:14px}
+.take-btn small{font-size:12px;font-weight:600;opacity:.9}
+.take-btn.taken{background:#e4e7ec!important;color:#777f8b;box-shadow:none;filter:none;cursor:default}
+.take-btn.taken span:first-child{text-decoration:none}
+.take-btn.taken .take-check{display:block;position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;color:#287b50;font-size:34px;line-height:1;font-weight:900}
+.take-btn:disabled{opacity:1}
+.sos-take{min-height:70px}
+.history-toolbar{display:flex;flex-direction:column;gap:12px;margin:15px 0}
+.view-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e9ecf2;padding:4px;border-radius:12px}
+.view-btn{border:0;background:transparent;border-radius:9px;padding:9px 5px;color:#697386;font:600 13px Heebo,sans-serif}
+.view-btn.active{background:#fff;color:#3549aa;box-shadow:0 1px 4px #1b24351a}
+.history-filter{display:flex;align-items:center;gap:10px;font-size:12px;color:#687386}
+.history-filter select{flex:1}
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 10px}
+.calendar-nav strong{font-size:15px;text-align:center}
+.calendar-nav button{border:0;border-radius:9px;background:#edf0f6;color:#394253;width:36px;height:34px;font-size:23px;line-height:1}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;direction:rtl}
+.calendar-weekday{text-align:center;padding:7px 0;color:#737d8e;font-size:11px;font-weight:700}
+.calendar-day{background:#fff;border:1px solid #eaecf0;border-radius:7px;min-height:100px;padding:4px 3px;min-width:0;overflow:hidden}
+.calendar-day.blank{background:transparent;border-color:transparent}
+.calendar-date{font-size:12px;font-weight:800;color:#596477;margin-bottom:4px}
+.calendar-events{display:flex;flex-direction:column;gap:3px}
+.calendar-event{display:flex;align-items:flex-start;gap:2px;background:#edf1ff;border-radius:4px;padding:3px 2px;font-size:9px;line-height:1.25;min-width:0}
+.event-time{font-weight:800;white-space:nowrap;color:#3549aa}
+.event-name{overflow-wrap:anywhere;min-width:0;flex:1}
+.calendar-event .history-delete{font-size:12px;padding:0 1px;line-height:1;color:#9a5555}
+.no-events{color:#c1c6cf;font-size:10px}
+.week-grid .calendar-day{min-height:180px}
+@media(max-width:380px){.med-list{grid-template-columns:1fr}.calendar-day{min-height:85px}.calendar-event{font-size:8px}.event-time{font-size:8px}}
+@media(min-width:600px){.med-list{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day{min-height:125px}.calendar-event{font-size:10px}}
+
+/* v4: flat three-column medication buttons */
+#regularList,#sosList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+#manageList{display:grid;grid-template-columns:1fr;gap:9px}
+.med-tile{min-width:0;width:100%;display:flex;flex-direction:column;gap:7px;background:transparent;border:0;padding:0;box-shadow:none}
+.med-card-home{display:contents}
+.take-btn{width:100%;min-width:0;max-width:none;min-height:105px;height:100%;padding:10px 5px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:14px}
+.take-btn small{font-size:12px;font-weight:700}
+.take-btn.taken{background:#e4e7ec!important;color:#777f8b;box-shadow:none}
+.take-btn.taken span:first-child{text-decoration:none}
+.take-btn.taken .take-check{display:block;position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;color:#287b50;font-size:34px;line-height:1;font-weight:900}
+.take-btn:disabled{opacity:1}
+.sos-dose-options{display:grid;grid-template-columns:1fr;gap:5px}
+.sos-dose-option{border:1px solid #d8deeb;border-radius:9px;background:#fff;color:#34436d;padding:9px 4px;font:700 12px Heebo,sans-serif;overflow-wrap:anywhere}
+.daily-history-heading{margin-top:26px}
+#todayHistory{margin:10px 0 4px}
+#todayHistory .history-row{border-radius:9px;margin:5px 0;border:1px solid #eceef2}
+.history-dose{font-size:12px;color:#687386;font-weight:500}
+.compact-empty{padding:14px 8px;background:#fff;border-radius:10px}
+.calendar-event .event-name{line-height:1.3}
+@media(max-width:360px){#regularList,#sosList{gap:7px}.take-btn{min-height:94px;font-size:12px}.take-btn small{font-size:11px}}
+
+/* Missed scheduled doses in history */
+.missed-row{background:#fff0f0!important;border:1px solid #f1b7b7!important;border-radius:10px!important;margin:5px 0;color:#9d2020}
+.missed-mark{flex:0 0 22px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#c62828;color:#fff;font-size:15px;font-weight:900;line-height:1}
+.missed-row .history-name{color:#a51f1f}
+.missed-label{display:inline-block;margin-inline-start:8px;padding:2px 6px;border-radius:5px;background:#c62828;color:white;font-size:10px;font-weight:800;white-space:nowrap}
+.missed-row .history-time{color:#a51f1f;font-weight:800}
+.missed-event{background:#ffe1e1!important;border:1px solid #e9a0a0;color:#a71919}
+.missed-event .missed-mark{flex-basis:14px;width:14px;height:14px;font-size:10px}
+.missed-event .event-time,.missed-event .event-name{color:#a71919;font-weight:800}
+
+/* Late intake: taken, but outside the 3-hour window */
+.late-row{background:#fff0d6!important;border:1px solid #f2a900!important;border-radius:10px!important;margin:5px 0;color:#8a4b00}
+.late-mark{flex:0 0 22px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#e87500;font-size:20px;font-weight:900;line-height:1}
+.late-row .history-name{color:#9b5100}
+.late-label{display:inline-block;margin-inline-start:8px;padding:2px 6px;border-radius:5px;background:#f29a00;color:#fff;font-size:10px;font-weight:800;white-space:normal}
+.late-row .history-time{color:#9b5100;font-weight:800}
+.late-event{background:#ffedc7!important;border:1px solid #eeb13e;color:#8d4a00}
+.late-event .late-mark{flex-basis:14px;width:14px;font-size:13px}
+.late-event .event-time,.late-event .event-name{color:#8d4a00;font-weight:800}
+
+
+
+/* v11: unified medication-button palette and larger medication names */
+#regularList .take-btn,
+#sosList .take-btn{
+  background:#527d80!important;
+  color:#fff!important;
+}
+#regularList .take-btn.taken,
+#sosList .take-btn.taken{
+  background:#e3e9e8!important;
+  color:#596765!important;
+}
+#regularList .take-btn > span:first-child,
+#sosList .take-btn > span:first-child{
+  font-size:20px!important;
+  line-height:1.25;
+  font-weight:800;
+}
+#regularList .take-btn small,
+#sosList .take-btn small{
+  font-size:12px;
+}
+
+/* v12: show a large check on the left without moving or resizing existing button content */
+#regularList .take-btn.taken .take-check{
+  display:block;
+  position:absolute;
+  left:8px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  pointer-events:none;
+  color:#287b50;
+  font-size:34px;
+  line-height:1;
+  font-weight:900;
+}
+#regularList .take-btn.taken > span:first-child,
+#regularList .take-btn.taken small{
+  text-decoration:none;
+}
+
+/* Scheduled dose status on the Today screen */
+.take-btn.missed-dose{background:#fff0f0!important;color:#9d2020!important;border:1px solid #e6a0a0;box-shadow:none}
+.take-btn.late-dose{background:#fff0d6!important;color:#8a4b00!important;border:1px solid #e8b34b;box-shadow:none}
+.take-btn.missed-dose small,.take-btn.late-dose small{font-weight:800;opacity:1}
+
+
+/* v22: clear dose states and compact weekly/monthly calendar */
+#regularList .take-btn.missed-dose{
+  background:#fff0f0!important;
+  color:#9d2020!important;
+  border:1px solid #df8888!important;
+  box-shadow:none!important;
+}
+#regularList .take-btn.missed-dose .missed-check{
+  position:absolute;
+  left:9px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#b42318;
+  font-size:30px;
+  line-height:1;
+  font-weight:900;
+  pointer-events:none;
+}
+#regularList .take-btn.taken,
+#regularList .take-btn.late-dose,
+#regularList .take-btn.missed-dose{
+  box-sizing:border-box;
+  padding-left:43px;
+}
+#regularList .take-btn.taken .take-check{
+  left:9px;
+  font-size:27px;
+}
+#regularList .take-btn.late-dose .take-check{
+  display:block;
+  position:absolute;
+  left:11px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  pointer-events:none;
+  font-size:23px;
+  line-height:1;
+  font-weight:900;
+  color:#c47a00;
+}
+.status-legend{margin:0 2px 8px;color:#717c8e;font-size:11px;line-height:1.6}
+
+/* Seven-column calendar: keep each event on one compact, readable line. */
+.calendar-grid{
+  gap:4px;
+}
+.calendar-day{
+  min-width:0;
+  min-height:76px;
+  padding:4px 3px;
+}
+.calendar-date{
+  margin-bottom:3px;
+  font-size:11px;
+  line-height:1.2;
+}
+.calendar-events{
+  gap:2px;
+  min-width:0;
+}
+.calendar-event{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:2px;
+  min-width:0;
+  width:100%;
+  box-sizing:border-box;
+  padding:2px 2px;
+  font-size:8px;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.calendar-event .event-time{
+  flex:0 0 auto;
+  font-size:8px;
+  white-space:nowrap;
+}
+.calendar-event .event-name{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow-wrap:normal;
+}
+.calendar-event .missed-mark,
+.calendar-event .late-mark{
+  flex:0 0 auto;
+  width:auto;
+  font-size:9px;
+  line-height:1;
+}
+.calendar-event .history-delete{
+  flex:0 0 auto;
+  font-size:10px;
+  line-height:1;
+}
+.week-grid .calendar-day{
+  min-height:105px;
+}
+@media(max-width:420px){
+  .calendar-grid{gap:2px}
+  .calendar-day{min-height:68px;padding:3px 2px;border-radius:5px}
+  .calendar-date{font-size:10px}
+  .calendar-event{font-size:7px;padding:2px 1px;gap:1px}
+  .calendar-event .event-time{font-size:7px}
+  .calendar-event .event-name{font-size:7px}
+  .calendar-event .missed-mark,.calendar-event .late-mark{font-size:8px}
+  .week-grid .calendar-day{min-height:88px}
+}
+
+
+/* v22 corrected: late doses must retain the orange status treatment. */
+#regularList .take-btn.late-dose,
+#regularList .take-btn.late-dose:disabled {
+  background: #fff0d6 !important;
+  background-color: #fff0d6 !important;
+  color: #8a4b00 !important;
+  border: 2px solid #e8b34b !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#regularList .take-btn.late-dose small {
+  color: #8a4b00 !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+}
+#regularList .take-btn.late-dose .take-check {
+  color: #c47a00 !important;
+}
+
+.history-state{flex:0 0 20px;width:20px;text-align:center;font-size:18px;font-weight:900;line-height:1}
+.taken-state{color:#287b50}
+

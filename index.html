@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="יומן תרופות אישי, מקומי ולא מקוון">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>PillTrack</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">יומן תרופות אישי</div>
+      <h1>PillTrack</h1>
+    </div>
+    <button id="installBtn" class="icon-button hidden" aria-label="התקנת האפליקציה" title="התקנה">＋</button>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="ניווט ראשי">
+      <button class="tab active" data-tab="today">היום</button>
+      <button class="tab" data-tab="history">היסטוריה</button>
+      <button class="tab" data-tab="manage">תרופות</button>
+      <button class="tab" data-tab="settings">הגדרות</button>
+    </nav>
+
+    <section id="today" class="panel active">
+      <div class="date-line" id="todayDate"></div>
+      <div class="section-heading">
+        <div><h2>תרופות קבועות</h2><p>לחיצה אחת מתעדת נטילה בפועל</p></div>
+        <button class="primary small" id="addRegular">＋ הוספה</button>
+      </div>
+      <div id="regularList" class="med-list"></div>
+      <div class="section-heading sos-heading">
+        <div><h2>תרופות SOS</h2><p>ללא תזכורות או לוח זמנים</p></div>
+        <button class="secondary small" id="addSos">＋ הוספה</button>
+      </div>
+      <div id="sosList" class="med-list"></div>
+      <div class="section-heading daily-history-heading"><div><h2>היסטוריית נטילות היום</h2><p>מה שתועד היום, לפי שעת הנטילה</p></div></div>
+      <p class="status-legend">✓ בזמן · ! באיחור · × לא נלקחה</p>
+      <div id="todayHistory"></div>
+      <div id="emptyState" class="empty hidden">
+        <div class="empty-icon">✚</div>
+        <h3>מתחילים לעקוב</h3>
+        <p>הוסיפי תרופה קבועה או תרופת SOS כדי להתחיל.</p>
+      </div>
+      <div class="notice"><strong>לתשומת לבך:</strong> האפליקציה מתעדת מידע בלבד. היא אינה קובעת מינונים, אינה בודקת אינטראקציות ואינה מחליפה הנחיות רפואיות.</div>
+    </section>
+
+    <section id="history" class="panel">
+      <div class="section-heading"><div><h2>היסטוריית נטילות</h2><p>תיעוד לפי מועד הנטילה בפועל</p></div></div>
+      <p class="status-legend">✓ בזמן · ! באיחור · × לא נלקחה</p>
+      <div class="history-toolbar">
+        <div class="view-switch" role="group" aria-label="תצוגת היסטוריה">
+          <button type="button" class="view-btn active" data-view="list">רשימה</button>
+          <button type="button" class="view-btn" data-view="week">שבוע</button>
+          <button type="button" class="view-btn" data-view="month">חודש</button>
+        </div>
+        <label class="history-filter">סינון לפי תרופה<select id="historyFilter"><option value="all">כל התרופות</option></select></label>
+      </div>
+      <div class="calendar-nav">
+        <button type="button" id="historyPrev" aria-label="הקודם">‹</button>
+        <strong id="historyPeriod"></strong>
+        <button type="button" id="historyNext" aria-label="הבא">›</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <section id="manage" class="panel">
+      <div class="section-heading"><div><h2>ניהול תרופות</h2><p>הוספה, שינוי או הסרה</p></div><button class="primary small" id="addAny">＋ תרופה</button></div>
+      <div id="manageList" class="med-list"></div>
+    </section>
+
+    <section id="settings" class="panel">
+      <h2>הגדרות ונתונים</h2>
+      <div class="settings-card">
+        <h3>תזכורות</h3>
+        <p>אפשר להציג התראות בזמן שהאפליקציה פתוחה. בדפדפן אין הבטחה לתזכורת מדויקת כשהאפליקציה סגורה.</p>
+        <button class="secondary" id="notifyBtn">הפעלת הרשאות התראה</button>
+        <div id="notifyStatus" class="muted small-text"></div>
+      </div>
+      <div class="settings-card">
+        <h3>גיבוי ושחזור</h3>
+        <p>הנתונים נשמרים בדפדפן במכשיר הזה. מומלץ לייצא גיבוי מדי פעם.</p>
+        <div class="button-row">
+          <button class="primary" id="exportBtn">ייצוא גיבוי</button>
+          <button class="secondary" id="importBtn">ייבוא גיבוי</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>אחסון מקומי</h3>
+        <p>מחיקת נתוני הדפדפן או מעבר לדפדפן אחר עלולים למחוק את המידע. שמרי גיבוי לפני החלפת מכשיר.</p>
+        <button class="danger-outline" id="clearBtn">מחיקת כל הנתונים</button>
+      </div>
+      <div class="version">PillTrack · גרסת Web מקומית</div>
+    </section>
+  </main>
+
+  <dialog id="medDialog">
+    <form id="medForm" method="dialog">
+      <div class="dialog-head"><h2 id="dialogTitle">הוספת תרופה</h2><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="medId">
+      <label>שם התרופה<input id="medName" required maxlength="70" placeholder="שם התרופה"></label>
+      <label>סוג התרופה
+        <select id="medType"><option value="regular">תרופה קבועה</option><option value="sos">תרופת SOS</option></select>
+      </label>
+      <div id="scheduleFields">
+        <label>לכמה זמן להגדיר את התרופה?
+          <select id="durationMode">
+            <option value="ongoing">עד שאעדכן שסיימתי לקחת אותה</option>
+            <option value="limited">לתקופה מוגבלת</option>
+          </select>
+        </label>
+        <label id="durationDaysField" class="hidden">לכמה ימים?
+          <input id="durationDays" type="number" min="1" max="3650" value="7">
+        </label>
+        <label>כמה פעמים ביום לוקחים את התרופה?
+          <select id="frequencyType"><option value="once">פעם ביום</option><option value="multiple">יותר מפעם ביום</option></select>
+        </label>
+        <label id="doseCountField" class="hidden">כמה פעמים ביום?
+          <input id="dosesPerDay" type="number" min="2" max="8" value="2">
+        </label>
+        <label>איך קובעים את זמני הנטילה?
+          <select id="scheduleType"><option value="fixed">בשעות קבועות</option><option value="interval">במרווח מהנטילה הקודמת</option></select>
+        </label>
+        <div id="fixedFields">
+          <label>שעת נטילה לכל מנה</label>
+          <div id="timesList"></div>
+        </div>
+        <div id="intervalFields" class="hidden">
+          <label>מרווח בין נטילות (בשעות)<input id="intervalHours" type="number" min="1" max="48" value="8"></label>
+          <label>שעת הנטילה הראשונה ביום<input id="firstTime" type="time" value="08:00"></label>
+          <p class="hint">לכל מנה יהיה כפתור נפרד. שעות המנות מחושבות משעת ההתחלה ומהמרווח שהוגדר; נטילה מאוחרת לא מזיזה את שעת המנה הבאה.</p>
+        </div>
+      </div>
+      <div id="sosDoseFields" class="hidden">
+        <label>האם יש כמה מינונים אפשריים?
+          <select id="sosMultiDose"><option value="no">לא, מינון אחד</option><option value="yes">כן, כמה מינונים</option></select>
+        </label>
+        <div id="sosSingleDoseField">
+          <label>מינון (אפשר להשאיר ריק)<input id="sosSingleDose" type="text" maxlength="50" placeholder="למשל 0.5 מ״ג"></label>
+        </div>
+        <div id="sosMultipleDoseFields" class="hidden">
+          <label>המינונים האפשריים</label>
+          <div id="sosDosesList"></div>
+          <button type="button" class="text-button" id="addSosDose">＋ הוספת מינון</button>
+        </div>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">ביטול</button><button type="submit" class="primary">שמירה</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="logDialog">
+    <form id="logForm" method="dialog">
+      <div class="dialog-head"><h2>תיעוד נטילה</h2><button type="button" class="close" id="closeLog">×</button></div>
+      <p id="logMedication" class="log-medication"></p>
+      <label>מועד הנטילה<input id="logDateTime" type="datetime-local" required></label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelLog">ביטול</button><button type="submit" class="primary">שמירת נטילה</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+
