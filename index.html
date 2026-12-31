@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f6f8">
-  <meta name="description" content="יומן תרופות אישי, מקומי ולא מקוון">
+  <meta name="description" content="יומן תרופות אישי עם שמירה מקומית וסנכרון Google Calendar לפי בחירה">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <title>PillTrack</title>
 </head>
@@ -82,6 +82,18 @@
         <p>אפשר להציג התראות בזמן שהאפליקציה פתוחה. בדפדפן אין הבטחה לתזכורת מדויקת כשהאפליקציה סגורה.</p>
         <button class="secondary" id="notifyBtn">הפעלת הרשאות התראה</button>
         <div id="notifyStatus" class="muted small-text"></div>
+      </div>
+      <div class="settings-card">
+        <h3>Google Calendar</h3>
+        <p>לאחר חיבור, נטילות ומנות קבועות שהוחמצו יירשמו גם ביומן Google נפרד בשם PillTrack. האפליקציה תשלח את שם התרופה, המינון אם הוזן ושעת התיעוד או שעת המנה המתוכננת. התרופות וההיסטוריה ימשיכו להישמר גם במכשיר.</p>
+        <label for="calendarClientId">מזהה לקוח של Google</label>
+        <input id="calendarClientId" type="text" inputmode="url" autocomplete="off" placeholder="לדוגמה: 123456789.apps.googleusercontent.com">
+        <p class="hint">צריך ליצור מזהה OAuth מסוג Web ב־Google Cloud ולהוסיף את כתובת האתר כ־Authorized JavaScript origin. <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">פתיחת הגדרות Google Cloud</a></p>
+        <div class="button-row">
+          <button class="primary" id="calendarConnectBtn">חיבור ל־Google Calendar</button>
+          <button class="secondary hidden" id="calendarDisconnectBtn">ניתוק</button>
+        </div>
+        <div id="calendarStatus" class="muted small-text" role="status" aria-live="polite"></div>
       </div>
       <div class="settings-card">
         <h3>גיבוי ושחזור</h3>
@@ -165,6 +177,7 @@
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
+  <script src="calendar-sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

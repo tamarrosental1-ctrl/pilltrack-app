@@ -7,6 +7,7 @@ function loadState(){
     const x = JSON.parse(localStorage.getItem(DB_KEY));
     if(x && Array.isArray(x.meds) && Array.isArray(x.logs)){
       x.deletedSlots=Array.isArray(x.deletedSlots)?x.deletedSlots:[];
+      x.calendarMissed=x.calendarMissed&&typeof x.calendarMissed==="object"?x.calendarMissed:{};
       // Migrate older records that did not persist the selected schedule type.
       for(const m of x.meds){
         if(m.type!=="regular"||m.schedule) continue;
@@ -18,9 +19,10 @@ function loadState(){
       return x;
     }
   } catch(e){}
-  return {meds:[], logs:[], notified:[], deletedSlots:[]};
+  return {meds:[], logs:[], notified:[], deletedSlots:[], calendarMissed:{}};
 }
 function save(){ localStorage.setItem(DB_KEY, JSON.stringify(state)); render(); }
+function saveCalendarState(){ localStorage.setItem(DB_KEY, JSON.stringify(state)); updateCalendarUi(); }
 function uid(){ return crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2); }
 function dateKey(d){const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;}
 function localInputValue(d=new Date()){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,16);}
@@ -51,6 +53,7 @@ function render(){
   sel.innerHTML='<option value="all">כל התרופות</option>'+state.meds.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");
   sel.value=state.meds.some(m=>m.id===old)?old:"all";
   renderHistory();
+  updateCalendarUi();
   document.querySelectorAll("[data-take]").forEach(b=>b.addEventListener("click",()=>logNow(b.dataset.take,b.dataset.slot||"",b.dataset.dose||"")));
   document.querySelectorAll("[data-sos-toggle]").forEach(b=>b.addEventListener("click",()=>{const opts=document.getElementById(`sos-options-${b.dataset.sosToggle}`);if(opts)opts.classList.toggle("hidden");}));
   document.querySelectorAll("[data-sos-dose]").forEach(b=>b.addEventListener("click",()=>logNow(b.dataset.sosDose,"",b.dataset.dose||"")));
@@ -234,6 +237,22 @@ function historyEntriesForDate(day,filter="all"){
   for(const log of extra) entries.push({kind:"taken",log,planned:new Date(log.at),med:medById(log.medId)});
   return entries.sort((a,b)=>(a.kind==="missed"?a.planned.getTime():a.log.at)-(b.kind==="missed"?b.planned.getTime():b.log.at));
 }
+window.PillTrackEntriesForLog=log=>historyEntriesForDate(new Date(log.at)).filter(x=>x.log?.id===log.id).map(x=>x.kind);
+function recentMissedEntries(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
+  return [...historyEntriesForDate(yesterday),...historyEntriesForDate(today)].filter(x=>x.kind==="missed");
+}
+function recentMissedWindow(){
+  const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-1);
+  const end=new Date(start);end.setDate(end.getDate()+2);
+  return {start:start.getTime(),end:end.getTime()};
+}
+function syncCalendarMissed(){
+  if(!window.PillTrackCalendar?.isConnected())return;
+  const windowRange=recentMissedWindow();
+  void window.PillTrackCalendar.syncMissed(recentMissedEntries(),state.calendarMissed,windowRange.start,windowRange.end).then(saveCalendarState);
+}
 function nearestPlannedTime(log,slots){
   if(!slots.length)return new Date(log.at);
   return slots.reduce((best,s)=>Math.abs(s.planned-log.at)<Math.abs(best.planned-log.at)?s:best,slots[0]).planned;
@@ -261,6 +280,7 @@ document.addEventListener("click",e=>{
   const log=state.logs.find(l=>String(l.id)===String(logId));
   if(!log)return;
   if(confirm("למחוק את רישום הנטילה הזה?")){
+    void window.PillTrackCalendar?.removeLog(log);
     state.logs=state.logs.filter(l=>String(l.id)!==String(logId));
     state.notified=[];
     save();
@@ -364,14 +384,48 @@ function removeMed(id){const m=medById(id);if(!m)return;if(confirm(`להסיר �
 function logNow(id,slot="",dose=""){
   const m=medById(id);if(!m)return;
   const now=Date.now();
-  state.logs.push({id:uid(),medId:id,at:now,slot:slot?`${dateKey(now)}|${slot}`:undefined,dose:dose||undefined});
+  const log={id:uid(),medId:id,at:now,slot:slot?`${dateKey(now)}|${slot}`:undefined,dose:dose||undefined};
+  state.logs.push(log);
   state.notified=[];
   localStorage.setItem(DB_KEY,JSON.stringify(state));
   render();
+  const kind=window.PillTrackEntriesForLog?.(log).includes("late")?"late":"taken";
+  const windowRange=recentMissedWindow();
+  void Promise.all([
+    window.PillTrackCalendar?.syncLog(log,m,kind),
+    window.PillTrackCalendar?.syncMissed(recentMissedEntries(),state.calendarMissed,windowRange.start,windowRange.end)
+  ]).then(()=>save());
   const freshButton=[...document.querySelectorAll("[data-take]")].find(b=>b.dataset.take===id&&b.dataset.slot===slot);
   if(freshButton){freshButton.classList.remove("just-logged");void freshButton.offsetWidth;freshButton.classList.add("just-logged");setTimeout(()=>freshButton.classList.remove("just-logged"),850);}
   toast(`נרשמה נטילת ${m.name} · ${fmtTime(now)}`);
 }
+
+function updateCalendarUi(){
+  const input=$("calendarClientId"),status=$("calendarStatus"),connect=$("calendarConnectBtn"),disconnect=$("calendarDisconnectBtn");
+  if(!input||!status||!window.PillTrackCalendar)return;
+  if(document.activeElement!==input)input.value=window.PillTrackCalendar.getClientId();
+  const connected=window.PillTrackCalendar.isConnected();
+  const pending=state.logs.filter(l=>l.calendarSyncStatus==="pending").length+Object.values(state.calendarMissed||{}).filter(x=>x?.status==="pending").length+window.PillTrackCalendar.pendingDeletes();
+  connect.textContent=connected?"סנכרון עכשיו":"חיבור ל־Google Calendar";
+  disconnect.classList.toggle("hidden",!connected);
+  status.textContent=connected
+    ? pending?`מחובר. ${pending} תיעודים ממתינים לסנכרון.`:"מחובר. תיעודים חדשים יתווספו ליומן PillTrack."
+    : pending?`לא מחובר כרגע. ${pending} תיעודים יישארו במכשיר ויסתנכרנו אחרי התחברות מחדש.`
+      :window.PillTrackCalendar.getClientId()?"לא מחובר כרגע. התחברי כדי להתחיל או להמשיך לסנכרן.":"החיבור עדיין לא הוגדר.";
+}
+$("calendarConnectBtn").addEventListener("click",async()=>{
+  const button=$("calendarConnectBtn");button.disabled=true;
+  try{
+    await window.PillTrackCalendar.connect($("calendarClientId").value);
+    const windowRange=recentMissedWindow();
+    await window.PillTrackCalendar.syncAll(state.logs,medById,recentMissedEntries(),state.calendarMissed,windowRange.start,windowRange.end);
+    save();toast("Google Calendar חובר והסנכרון הושלם");
+  }catch(error){toast(error?.message||"לא הצלחתי להתחבר ל־Google Calendar");}
+  finally{button.disabled=false;updateCalendarUi();}
+});
+$("calendarDisconnectBtn").addEventListener("click",()=>{
+  window.PillTrackCalendar.disconnect();updateCalendarUi();toast("החיבור ל־Google Calendar נותק");
+});
 
 function getDueItems(now=new Date()){
   const due=[];
@@ -409,7 +463,7 @@ function checkReminders(){
   const now=new Date();
   for(const item of getDueItems(now)){
     if(now-item.when>24*3600000||state.notified.includes(item.key))continue;
-    try{new Notification("PillTrack · תזכורת",{body:`הגיע מועד התרופה: ${item.m.name}`,icon:"icons/icon-192.png",tag:item.key});state.notified.push(item.key);}
+    try{new Notification("PillTrack · תזכורת",{body:`הגיע מועד התרופה: ${item.m.name}`,icon:"icon-192.png",tag:item.key});state.notified.push(item.key);}
     catch(e){}
   }
   localStorage.setItem(DB_KEY,JSON.stringify(state));
@@ -420,22 +474,29 @@ $("notifyBtn").addEventListener("click",async()=>{
 });
 function updateNotifyStatus(){$("notifyStatus").textContent=!("Notification" in window)?"הדפדפן אינו תומך בהתראות":Notification.permission==="granted"?"ההתראות מאושרות בדפדפן.":"ההתראות עדיין לא אושרו.";}
 $("exportBtn").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+  const backup={...state,logs:state.logs.map(({calendarEventId,calendarSyncStatus,...log})=>log),exportedAt:new Date().toISOString()};
+  delete backup.calendarMissed;
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`PillTrack-backup-${dateKey(new Date())}.json`;a.click();URL.revokeObjectURL(a.href);toast("קובץ הגיבוי נשמר");
 });
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const x=JSON.parse(await f.text());if(!Array.isArray(x.meds)||!Array.isArray(x.logs))throw Error();
-    if(confirm("ייבוא הגיבוי יחליף את הנתונים הקיימים. להמשיך?")){state={meds:x.meds,logs:x.logs,notified:[]};save();toast("הגיבוי שוחזר");}
+    if(confirm("ייבוא הגיבוי יחליף את הנתונים הקיימים. להמשיך?")){state={meds:x.meds,logs:x.logs.map(({calendarEventId,calendarSyncStatus,...log})=>log),notified:[],deletedSlots:[],calendarMissed:{}};save();toast("הגיבוי שוחזר");}
   }catch(err){toast("קובץ הגיבוי אינו תקין");}e.target.value="";
 });
-$("clearBtn").addEventListener("click",()=>{if(confirm("למחוק את כל התרופות וההיסטוריה מהמכשיר? לא ניתן לבטל פעולה זו.")){state={meds:[],logs:[],notified:[]};save();toast("כל הנתונים נמחקו");}});
+$("clearBtn").addEventListener("click",()=>{if(confirm("למחוק את כל התרופות וההיסטוריה מהמכשיר? התיעודים שכבר נשלחו ליומן Google יישארו שם. לא ניתן לבטל את המחיקה מהמכשיר.")){state={meds:[],logs:[],notified:[],deletedSlots:[],calendarMissed:{}};save();toast("כל הנתונים נמחקו מהמכשיר");}});
 window.addEventListener("focus",checkReminders);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminders();});
+window.addEventListener("online",()=>{
+  if(!window.PillTrackCalendar?.isConnected())return;
+  const windowRange=recentMissedWindow();
+  void window.PillTrackCalendar.syncAll(state.logs,medById,recentMissedEntries(),state.calendarMissed,windowRange.start,windowRange.end).then(()=>save());
+});
 if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden");});
 $("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").classList.add("hidden");});
-updateNotifyStatus();render();checkReminders();reminderTimer=setInterval(checkReminders,60000);
+updateNotifyStatus();render();checkReminders();syncCalendarMissed();reminderTimer=setInterval(()=>{checkReminders();syncCalendarMissed();},60000);
 
 
